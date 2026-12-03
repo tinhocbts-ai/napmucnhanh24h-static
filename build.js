@@ -219,12 +219,27 @@ function localize(html, root, altBase) {
 
 // --- Thong nhat NAP: chi 1 thuong hieu (Truong Phat) + 2 hotline dang dung ---
 // Bai WP cu con ten thuong hieu khac (iNNO, Vmax, Nam Phong...) va so may ban / fax / so phu.
+const OLD_HOT_TEL = cfg.hotlineOldTel || cfg.hotlineTel;
+const OLD_HOT_DISPLAY = OLD_HOT_TEL.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1.$2.$3');
+// 03/12/2026: so goi rieng cho web nay (khong dung chung hotline mucintruongphat).
+// Doi moi cho ghi so cu (tel:, chu, +84...) sang cfg.hotlineTel; GIU link zalo.me (Zalo van o so cfg.zaloTel).
+function swapHotline(html) {
+  if (OLD_HOT_TEL === cfg.hotlineTel) return html;
+  const o = OLD_HOT_TEL.match(/^0(\d{3})(\d{3})(\d{3})$/);
+  if (!o) return html;
+  const body = o[1] + '[\\s.]?' + o[2] + '[\\s.]?' + o[3];
+  return html
+    .replace(new RegExp('(?<!zalo\\.me\\/)\\+?84' + body, 'g'), '+84' + cfg.hotlineTel.slice(1))
+    .replace(new RegExp('(tel:)0' + body, 'g'), '$1' + cfg.hotlineTel)
+    .replace(new RegExp('(?<!zalo\\.me\\/)0' + body, 'g'), cfg.hotlineDisplay);
+}
 const SP = '(?:\\s|&nbsp;)*';
 const OTHER_NUM = '(?:\\(?028\\)?[\\s.]*6271[\\s.]*1252|62711252|' +
   '0931[\\s.]?867[\\s.]?301|0909[\\s.]?007[\\s.]?800|028[\\s.]*225[\\s.]*347[\\s.]*46)';
 const SEP = SP + '(?:–|&#8211;|-|·|📞)' + SP;
 function normalizeNap(html) {
-  const hot = cfg.hotlineDisplay, tel = cfg.hotlineTel;
+  // noi dung nguon van ghi so cu; gop ve so cu truoc, swapHotline() doi sang so moi luc ghi file
+  const hot = OLD_HOT_DISPLAY, tel = OLD_HOT_TEL;
   const BR = cfg.brand, BR_UP = cfg.brand.toUpperCase();
   html = html
     // ten cong ty / trung tam cu -> "Muc In Truong Phat"
@@ -262,7 +277,7 @@ function normalizeNap(html) {
   // con sot -> doi ve hotline
   html = html.replace(new RegExp(OTHER_NUM, 'g'), hot);
   // gop so trung sau khi doi: "Hotline 2: <hotline>", "Tel : <hotline>" ngay sau hotline, "📞 X 📞 X"
-  const HOT = '0908[\\s.]?327[\\s.]?123';
+  const HOT = OLD_HOT_TEL.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1[\\s.]?$2[\\s.]?$3');
   const T = '(?:<[^>]+>|\\s|&nbsp;)*';
   const NUM = '(?:<a[^>]*>)?' + HOT + '(?:<\\/a>)?';
   const TAIL = '(?:' + SP + '\\((?:Zalo · Telegram|Zalo)\\))?';
@@ -335,7 +350,7 @@ function layout(o) {
 
 function write(file, content) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, content);
+  fs.writeFileSync(file, /\.html$/.test(file) ? swapHotline(content) : content);
 }
 
 // --- Doanh nghiep (1 thuc the duy nhat, cac trang khac tham chieu qua @id) ---

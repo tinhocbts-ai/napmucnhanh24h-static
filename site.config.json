@@ -7,8 +7,10 @@
   "siteUrl": "https://napmucnhanh24h.com",
   "tagline": "Nạp mực – sửa máy in tận nơi TP.HCM, 30 phút có mặt",
 
-  "hotlineDisplay": "0908.327.123",
-  "hotlineTel": "0908327123",
+  "hotlineDisplay": "0919.765.182",
+  "hotlineTel": "0919765182",
+  "_hotlineOldHelp": "03/12/2026: doi so goi tu 0908327123 (hotline chung voi mucintruongphat) sang so rieng. Noi dung nguon (data/) van ghi so cu; build.js tu doi so cu -> hotlineTel o buoc ghi file. Doi lai: dat hotlineTel/hotlineDisplay ve so cu roi build.",
+  "hotlineOldTel": "0908327123",
   "hotline2Display": "0819.007.394",
   "hotline2Tel": "0819007394",
   "zaloTel": "0908327123",
