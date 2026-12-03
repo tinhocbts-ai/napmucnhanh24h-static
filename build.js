@@ -222,13 +222,15 @@ function localize(html, root, altBase) {
 const OLD_HOT_TEL = cfg.hotlineOldTel || cfg.hotlineTel;
 const OLD_HOT_DISPLAY = OLD_HOT_TEL.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1.$2.$3');
 // 03/12/2026: so goi rieng cho web nay (khong dung chung hotline mucintruongphat).
-// Doi moi cho ghi so cu (tel:, chu, +84...) sang cfg.hotlineTel; GIU link zalo.me (Zalo van o so cfg.zaloTel).
+// Doi moi cho ghi so cu (tel:, chu, +84...) sang cfg.hotlineTel; link zalo.me/<so cu> doi sang zalo.me/<cfg.zaloTel>
+// (03/12/2026: so moi co Zalo, zaloTel = hotlineTel).
 function swapHotline(html) {
   if (OLD_HOT_TEL === cfg.hotlineTel) return html;
   const o = OLD_HOT_TEL.match(/^0(\d{3})(\d{3})(\d{3})$/);
   if (!o) return html;
   const body = o[1] + '[\\s.]?' + o[2] + '[\\s.]?' + o[3];
   return html
+    .replace(new RegExp('(zalo\\.me\\/)(?:\\+?84|0)' + body, 'g'), '$1' + cfg.zaloTel)
     .replace(new RegExp('(?<!zalo\\.me\\/)\\+?84' + body, 'g'), '+84' + cfg.hotlineTel.slice(1))
     .replace(new RegExp('(tel:)0' + body, 'g'), '$1' + cfg.hotlineTel)
     .replace(new RegExp('(?<!zalo\\.me\\/)0' + body, 'g'), cfg.hotlineDisplay);
