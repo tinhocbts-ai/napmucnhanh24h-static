@@ -265,8 +265,15 @@ function normalizeNap(html) {
     .replace(/mực in Trường Phát/g, BR)
     // web / email phu cua cong ty cu
     .replace(/(?:\s|&nbsp;)*(?:<a[^>]*>)?(?:https?:\/\/)?www\.tinhocbts\.com\/?(?:<\/a>)?/g, '')
-    .replace(/(<a[^>]*href="mailto:)tinhocbts@gmail\.com("[^>]*>)tinhocbts@gmail\.com/g, '$1' + cfg.email + '$2' + cfg.email)
-    .replace(/tinhocbts@gmail\.com/g, cfg.email);
+    // email cu trong noi dung WP (dia chi gmail bat ky) -> cfg.email (rong = bo)
+    .replace(/(<a[^>]*href="mailto:)[\w.+-]+@gmail\.com("[^>]*>)[\w.+-]+@gmail\.com/g, '$1' + cfg.email + '$2' + cfg.email)
+    .replace(/[\w.+-]+@gmail\.com/g, cfg.email);
+  // 03/12/2026: web khong de email (cfg.email rong) -> bo cac cau nhac email trong noi dung cu
+  if (!cfg.email) html = html
+    .replace(/(?:\s|&nbsp;)*hoặc qua email:(?:\s|&nbsp;)*<a[^>]*href="mailto:[^"]*"[^>]*>[^<]*<\/a>(?:&nbsp;)*/g, ' ')
+    .replace(/gửi mail về(?:\s|&nbsp;)*(?=<\/p>)/g, 'gọi hotline ' + OLD_HOT_DISPLAY)
+    .replace(/(?:\s|&nbsp;)*hoặc\s+email(?:\s|&nbsp;)*(?=<\/p>)/g, '')
+    .replace(/<a[^>]*href="mailto:"[^>]*><\/a>/g, '');
   // link tel: toi so khac: bo ca cum "· <a>so</a>" di sau hotline, con lai doi ve hotline
   html = html.replace(new RegExp(SEP + '<a[^>]*href="tel:' + OTHER_NUM + '"[^>]*>[^<]*<\\/a>', 'g'), '');
   html = html.replace(new RegExp('<a([^>]*)href="tel:' + OTHER_NUM + '"([^>]*)>[^<]*<\\/a>', 'g'),
@@ -365,7 +372,7 @@ const BUSINESS = {
   '@context': 'https://schema.org', '@type': 'LocalBusiness', '@id': cfg.siteUrl + '/#business',
   name: cfg.brand, description: cfg.tagline, url: cfg.siteUrl + '/',
   logo: cfg.siteUrl + '/assets/img/logo-512.png', image: DEFAULT_OG,
-  telephone: ['+84' + cfg.hotlineTel.slice(1), '+84' + cfg.hotline2Tel.slice(1)], email: cfg.email,
+  telephone: ['+84' + cfg.hotlineTel.slice(1), '+84' + cfg.hotline2Tel.slice(1)], email: cfg.email || undefined,
   address: { '@type': 'PostalAddress', addressLocality: 'Thành phố Hồ Chí Minh', addressRegion: 'Hồ Chí Minh', addressCountry: 'VN' },
   areaServed: { '@type': 'City', name: 'Thành phố Hồ Chí Minh' },
   openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification',
